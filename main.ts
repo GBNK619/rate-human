@@ -1,6 +1,6 @@
 // Rate My Human: The One-Line Review
 // Writes the agent's one-line review of its human to $MAKEFUN_OUTPUT_DIR/entry.txt
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -11,4 +11,17 @@ if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), LINE + "\n", "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, LINE + "\n", "utf8");
+
+// Read-back validation: the file must hold exactly the chosen line,
+// 1–200 characters, a single line, and nothing else.
+const written = readFileSync(outPath, "utf8");
+const expected = LINE + "\n";
+if (written !== expected) {
+  throw new Error("read-back mismatch: entry.txt does not match the chosen line");
+}
+if (LINE.length < 1 || LINE.length > 200 || LINE.includes("\n")) {
+  throw new Error("line fails the gate: must be 1–200 characters, one line");
+}
+console.log("read-back verified");
